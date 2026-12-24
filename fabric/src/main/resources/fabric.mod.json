@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "sleepculprits",
+  "version": "${version}",
+  "name": "Sleep Culprits",
+  "description": "Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction.",
+  "authors": ["ErikEdits"],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/sleep-culprits"
+  },
+  "license": "${license}",
+  "icon": "assets/sleepculprits/icon.png",
+  "environment": "client",
+  "mixins": [
+    {
+      "config": "sleepculprits.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}"
+  },
+  "suggests": {
+    "fabric-api": "*"
+  }
+}

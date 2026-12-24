@@ -1,0 +1,7 @@
+{
+  "message.sleepculprits.found_one": "1 monster keeps you awake (outlined):",
+  "message.sleepculprits.found_many": "%s monsters keep you awake (outlined):",
+  "message.sleepculprits.more": "+%s more",
+  "message.sleepculprits.none_seen": "The server says monsters are near your bed, but none are in sight. They may be hiding in a wall or a cave below.",
+  "message.sleepculprits.all_clear": "No more monsters near your bed. Sweet dreams!"
+}

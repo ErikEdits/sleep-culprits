@@ -1,0 +1,11 @@
+**/build/
+**/run/
+*.iml
+.gradle/
+.idea/
+build-all.log
+build/
+dist/
+out/
+testing/results/
+testing/test-all.log

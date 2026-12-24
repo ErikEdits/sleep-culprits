@@ -1,0 +1,7 @@
+{
+  "message.sleepculprits.found_one": "1 Monster hält dich wach (markiert):",
+  "message.sleepculprits.found_many": "%s Monster halten dich wach (markiert):",
+  "message.sleepculprits.more": "+%s weitere",
+  "message.sleepculprits.none_seen": "Laut Server sind Monster in der Nähe deines Betts, aber keins ist zu sehen. Vielleicht stecken sie in einer Wand oder einer Höhle darunter.",
+  "message.sleepculprits.all_clear": "Keine Monster mehr bei deinem Bett. Schlaf gut!"
+}

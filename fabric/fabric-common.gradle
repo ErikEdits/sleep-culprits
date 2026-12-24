@@ -1,0 +1,55 @@
+// Shared by every fabric/<mc>/build.gradle. The plugin (Loom) is applied there.
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_name}-fabric-${mcVersion}"
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (javaVersion < 25) {
+        // 1.21.x is obfuscated: compile against Mojang names, Loom remaps the jar.
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${fabricLoader}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${fabricLoader}"
+    }
+}
+
+sourceSets.main {
+    java.srcDir rootProject.file('common/src/main/java')
+    // the few lines that differ between 1.21.x and 26.x
+    java.srcDir rootProject.file(javaVersion < 25 ? 'common/src/v1_21/java' : 'common/src/v26/java')
+    resources.srcDir rootProject.file('common/src/main/resources')
+    resources.srcDir rootProject.file('fabric/src/main/resources')
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+}
+
+processResources {
+    def props = [version: project.version, minecraft: mcVersion, java: javaVersion, license: mod_license]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+// In-game test builds: gradlew :<project>:runClient -PsleepTest (see testing/run_test.py).
+// Adds the test driver and its start mixin; normal builds never contain them.
+if (project.hasProperty('sleepTest')) {
+    sourceSets.main.java.srcDir rootProject.file('testing/java')
+    tasks.named('processResources', ProcessResources).configure {
+        inputs.property 'sleepTest', true
+        filesMatching('sleepculprits.mixins.json') {
+            filter { line -> line.replace('"MinecraftMixin"', '"MinecraftMixin",\n    "TestStartMixin"') }
+        }
+    }
+}

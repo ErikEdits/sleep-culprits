@@ -1,0 +1,56 @@
+// Shared by every neoforge/<mc>/build.gradle. The plugin (ModDevGradle) is applied there.
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_name}-neoforge-${mcVersion}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+}
+
+sourceSets.main {
+    java.srcDir rootProject.file('common/src/main/java')
+    // the few lines that differ between 1.21.x and 26.x
+    java.srcDir rootProject.file(javaVersion < 25 ? 'common/src/v1_21/java' : 'common/src/v26/java')
+    java.srcDir rootProject.file('neoforge/src/main/java')
+    resources.srcDir rootProject.file('common/src/main/resources')
+    resources.srcDir rootProject.file('neoforge/src/main/resources')
+}
+
+neoForge {
+    version = neoVersion
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def props = [mod_version: mod_version, mod_license: mod_license, minecraft_version_range: mcRange]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
+    }
+}
+
+// In-game test builds: gradlew :<project>:runClient -PsleepTest (see testing/run_test.py).
+// Adds the test driver and its start mixin; normal builds never contain them.
+if (project.hasProperty('sleepTest')) {
+    sourceSets.main.java.srcDir rootProject.file('testing/java')
+    tasks.named('processResources', ProcessResources).configure {
+        inputs.property 'sleepTest', true
+        filesMatching('sleepculprits.mixins.json') {
+            filter { line -> line.replace('"MinecraftMixin"', '"MinecraftMixin",\n    "TestStartMixin"') }
+        }
+    }
+}

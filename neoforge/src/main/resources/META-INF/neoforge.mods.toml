@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "sleepculprits"
+version = "${mod_version}"
+displayName = "Sleep Culprits"
+authors = "ErikEdits"
+displayURL = "https://modrinth.com/mod/sleep-culprits"
+logoFile = "assets/sleepculprits/icon.png"
+description = '''Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction.'''
+# Client-only: servers do not need it and it never blocks joining a server.
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "sleepculprits.mixins.json"
+
+[[dependencies.sleepculprits]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"
