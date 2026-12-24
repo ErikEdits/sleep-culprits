@@ -122,7 +122,8 @@ public final class Driver implements Runnable {
         by = 200;
         bz = pz;
         server("difficulty hard");
-        server("time set 18000");
+        server("gamerule doDaylightCycle true");
+        server("time set 1000");
         server("weather clear");
         server("fill " + (bx - 12) + " " + (by - 6) + " " + (bz - 12) + " " + (bx + 12) + " " + (by + 6) + " " + (bz + 12) + " air");
         server("fill " + (bx - 12) + " " + (by - 1) + " " + (bz - 12) + " " + (bx + 12) + " " + (by - 1) + " " + (bz + 12) + " glass");
@@ -140,13 +141,23 @@ public final class Driver implements Runnable {
         server("summon zombified_piglin " + (bx + 2) + " " + by + " " + (bz - 5) + " " + still);
         server("summon zombie " + (bx - 11) + " " + by + " " + (bz + 11) + " " + still);
         // the player stands south of the foot end and looks at the bed
-        server("tp @p " + bx + ".5 " + by + " " + (bz + 3) + ".5 180 45");
-        Thread.sleep(2500);
+        lookAtBed();
 
-        // ---- click the bed like a player
-        log("clicking the bed");
-        onMain(() -> call(mc, "startUseItem"));
-        waitFor(15, "the culprits to be marked", () -> markedCount() > 0);
+        // ---- bed status by day: the countdown to the night
+        waitFor(15, "the bed status by day", () -> statusKey() != null);
+        String dayKey = onMain(this::statusKey);
+        log("bed status by day: " + dayKey + " = " + onMain(this::statusText));
+        check("hud.sleepculprits.wait".equals(dayKey), "by day the bed status is " + dayKey + ", expected the countdown");
+        shot("sleepculprits_status_day");
+
+        // ---- night: the status counts the monsters, then a click marks them
+        server("time set 18000");
+        Thread.sleep(3000);
+        log("bed status 3 s after nightfall: " + onMain(this::statusText));
+        waitFor(15, "the bed status at night", () -> "hud.sleepculprits.monsters_many".equals(statusKey()));
+        log("bed status at night: " + onMain(this::statusText));
+        shot("sleepculprits_status_monsters");
+        clickBedUntil("the culprits to be marked", () -> markedCount() > 0);
         Thread.sleep(500);
 
         List<String> marked = onMain(this::markedNames);
@@ -163,22 +174,89 @@ public final class Driver implements Runnable {
         log(String.format("outline on, colour #%06X", color));
 
         // a look at the scene from above, outlines through the wall and the floor
-        server("tp @p " + bx + ".5 " + (by + 5) + " " + (bz + 8) + ".5 180 40");
+        server("tp @p " + (bx + 0.5) + " " + (by + 5) + " " + (bz + 8.5) + " 180 40");
         Thread.sleep(1500);
         shot("sleepculprits_outlines");
 
         // ---- all monsters gone: the all-clear line, then sleep works
         server("kill @e[type=!player]");
         waitFor(10, "the all-clear (no more marked monsters)", () -> markedCount() == 0);
-        server("tp @p " + bx + ".5 " + by + " " + (bz + 3) + ".5 180 45");
-        Thread.sleep(2000);
-        onMain(() -> call(mc, "startUseItem"));
-        waitFor(10, "the player to sleep", () -> (Boolean) call(field(mc, "player"), "isSleeping"));
+        lookAtBed();
+        waitFor(10, "the bed status 'ready'", () -> "hud.sleepculprits.ready".equals(statusKey()));
+        log("bed status without monsters: " + onMain(this::statusText));
+        shot("sleepculprits_status_ready");
+        clickBedUntil("the player to sleep", () -> (Boolean) call(field(mc, "player"), "isSleeping"));
         log("the player sleeps");
         shot("sleepculprits_chat");
+
+        // ---- the Nether: the status warns that the bed would explode (no click here)
+        server("execute in minecraft:the_nether run tp @a " + (bx + 0.5) + " 110 " + (bz + 3.5) + " 180 40");
+        Thread.sleep(4000); // the Nether chunks have to exist before blocks can be set there
+        server("execute in minecraft:the_nether run fill " + (bx - 3) + " 99 " + (bz - 3) + " " + (bx + 3) + " 104 " + (bz + 6) + " air");
+        server("execute in minecraft:the_nether run fill " + (bx - 3) + " 99 " + (bz - 3) + " " + (bx + 3) + " 99 " + (bz + 6) + " netherrack");
+        server("execute in minecraft:the_nether run setblock " + bx + " 100 " + bz + " red_bed[part=head,facing=north]");
+        server("execute in minecraft:the_nether run setblock " + bx + " 100 " + (bz + 1) + " red_bed[part=foot,facing=north]");
+        server("execute in minecraft:the_nether run tp @a " + (bx + 0.5) + " 100 " + (bz + 3.5) + " 180 40");
+        Thread.sleep(5000);
+        log("in the Nether? level=" + onMain(() -> String.valueOf(call(field(mc, "level"), "dimension"))) + ", sleeping="
+                + onMain(() -> call(field(mc, "player"), "isSleeping")) + ", crosshair on bed=" + onMain(this::crosshairOnBed)
+                + ", status=" + onMain(this::statusText));
+        waitFor(30, "the bed status in the Nether", () -> "hud.sleepculprits.explodes".equals(statusKey()));
+        log("bed status in the Nether: " + onMain(this::statusText));
+        shot("sleepculprits_status_nether");
+    }
+
+    // ---- looking and clicking
+
+    private void lookAtBed() throws Exception {
+        server("tp @p " + (bx + 0.5) + " " + by + " " + (bz + 3.5) + " 180 40");
+        waitFor(20, "the crosshair on the bed", this::crosshairOnBed);
+        Thread.sleep(300);
+    }
+
+    private boolean crosshairOnBed() throws Exception {
+        Object hit = field(mc, "hitResult");
+        if (hit == null || !hit.getClass().getSimpleName().equals("BlockHitResult")) {
+            return false;
+        }
+        Object pos = call(hit, "getBlockPos");
+        Object state = find(field(mc, "level").getClass(), "getBlockState", 1).invoke(field(mc, "level"), pos);
+        return String.valueOf(state).contains("_bed");
+    }
+
+    /** Right-clicks the bed again every few seconds until the check holds (a click can get lost). */
+    private void clickBedUntil(String what, Check check) throws Exception {
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            waitFor(20, "the crosshair on the bed", this::crosshairOnBed);
+            log("clicking the bed (attempt " + attempt + ")");
+            onMain(() -> call(mc, "startUseItem"));
+            long until = System.currentTimeMillis() + 4000;
+            while (System.currentTimeMillis() < until) {
+                if (onMain(check::ok)) {
+                    return;
+                }
+                Thread.sleep(250);
+            }
+        }
+        throw new IllegalStateException("timed out waiting for " + what + " after 5 clicks");
     }
 
     // ---- what the mod sees
+
+    private String statusKey() throws Exception {
+        net.minecraft.network.chat.Component line = com.erikedits.sleepculprits.BedStatus.line();
+        if (line == null) {
+            return null;
+        }
+        Object contents = line.getContents();
+        Method key = find(contents.getClass(), "getKey", 0);
+        return key == null ? "?" : String.valueOf(key.invoke(contents));
+    }
+
+    private String statusText() throws Exception {
+        net.minecraft.network.chat.Component line = com.erikedits.sleepculprits.BedStatus.line();
+        return line == null ? "none" : line.getString();
+    }
 
     private List<Object> entities() throws Exception {
         List<Object> list = new ArrayList<>();

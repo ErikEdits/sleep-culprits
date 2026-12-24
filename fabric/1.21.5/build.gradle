@@ -7,6 +7,7 @@ ext {
     mcVersion = '1.21.5'
     fabricLoader = '0.19.3'
     javaVersion = 21
+    hudVariant = 'gui_render'
 }
 
 apply from: rootProject.file('fabric/fabric-common.gradle')

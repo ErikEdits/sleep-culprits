@@ -30,6 +30,8 @@ public final class Config {
     public boolean listInChat = true;
     /** Say so in chat once every monster near the bed is gone. */
     public boolean allClearMessage = true;
+    /** Show a line under the crosshair while looking at a bed. */
+    public boolean bedStatus = true;
 
     private Config() {
     }
@@ -70,6 +72,7 @@ public final class Config {
             config.outlineColor = parseColor(properties.getProperty("outlineColor"), config.outlineColor);
             config.listInChat = parseBoolean(properties.getProperty("listInChat"), config.listInChat);
             config.allClearMessage = parseBoolean(properties.getProperty("allClearMessage"), config.allClearMessage);
+            config.bedStatus = parseBoolean(properties.getProperty("bedStatus"), config.bedStatus);
             current = config;
             loadedStamp = stamp;
         } catch (IOException | RuntimeException e) {
@@ -91,6 +94,9 @@ public final class Config {
             writer.write("listInChat=" + listInChat + "\n");
             writer.write("\n# Tell you in chat when every monster near your bed is gone (true/false).\n");
             writer.write("allClearMessage=" + allClearMessage + "\n");
+            writer.write("\n# Show under the crosshair whether a bed you look at is ready: monsters nearby,\n");
+            writer.write("# time until night, or a warning where beds explode (true/false).\n");
+            writer.write("bedStatus=" + bedStatus + "\n");
         }
     }
 

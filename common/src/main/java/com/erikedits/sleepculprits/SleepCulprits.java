@@ -94,13 +94,14 @@ public final class SleepCulprits {
         ticksLeft = Math.max(1, config.highlightSeconds) * 20L;
 
         if (config.listInChat) {
-            Chat.show(player, describe(player, found));
+            Compat.chat(player, describe(player, found));
         }
     }
 
     /** Called at the end of every client tick. */
     public static void tick() {
         ticks++;
+        BedStatus.tick(ticks);
         if (culprits.isEmpty()) {
             return;
         }
@@ -126,7 +127,7 @@ public final class SleepCulprits {
         if (culprits.isEmpty()) {
             stop();
             if (Config.get().allClearMessage) {
-                Chat.show(player, prefix().append(text("message.sleepculprits.all_clear",
+                Compat.chat(player, prefix().append(text("message.sleepculprits.all_clear",
                         "No more monsters near your bed. Sweet dreams!").withStyle(ChatFormatting.GREEN)));
             }
         }
@@ -202,7 +203,7 @@ public final class SleepCulprits {
     }
 
     /** The server measures from the head half of the bed. */
-    private static BlockPos headOf(BlockPos pos, BlockState state) {
+    static BlockPos headOf(BlockPos pos, BlockState state) {
         if (state.hasProperty(BlockStateProperties.BED_PART) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 && state.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT) {
             Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
@@ -211,7 +212,7 @@ public final class SleepCulprits {
         return pos;
     }
 
-    private static List<Monster> scan(ClientLevel level, LocalPlayer player, BlockPos bedPos) {
+    static List<Monster> scan(ClientLevel level, LocalPlayer player, BlockPos bedPos) {
         Vec3 c = Vec3.atBottomCenterOf(bedPos);
         AABB box = new AABB(c.x - BOX_XZ, c.y - BOX_Y, c.z - BOX_XZ, c.x + BOX_XZ, c.y + BOX_Y, c.z + BOX_XZ).inflate(SLACK);
         List<Monster> list = new ArrayList<>(level.getEntitiesOfClass(Monster.class, box,
@@ -283,7 +284,7 @@ public final class SleepCulprits {
     }
 
     /** Translated text with an English fallback, for Fabric installs without Fabric API. */
-    private static MutableComponent text(String key, String fallback, Object... args) {
+    static MutableComponent text(String key, String fallback, Object... args) {
         return Component.translatableWithFallback(key, fallback, args);
     }
 }

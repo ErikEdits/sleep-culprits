@@ -9,6 +9,7 @@ ext {
     mcRange = '[1.21.4,1.21.5)'
     neoVersion = '21.4.157'
     javaVersion = 21
+    hudVariant = 'gui_render'
 }
 
 apply from: rootProject.file('neoforge/neoforge-common.gradle')

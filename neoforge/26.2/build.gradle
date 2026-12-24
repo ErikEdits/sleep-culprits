@@ -9,6 +9,7 @@ ext {
     mcRange = '[26.2,26.2.1)'
     neoVersion = '26.2.0.88'
     javaVersion = 25
+    hudVariant = 'hud_extract_dt'
 }
 
 apply from: rootProject.file('neoforge/neoforge-common.gradle')

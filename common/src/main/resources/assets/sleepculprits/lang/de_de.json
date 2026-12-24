@@ -3,5 +3,11 @@
   "message.sleepculprits.found_many": "%s Monster halten dich wach (markiert):",
   "message.sleepculprits.more": "+%s weitere",
   "message.sleepculprits.none_seen": "Laut Server sind Monster in der Nähe deines Betts, aber keins ist zu sehen. Vielleicht stecken sie in einer Wand oder einer Höhle darunter.",
-  "message.sleepculprits.all_clear": "Keine Monster mehr bei deinem Bett. Schlaf gut!"
+  "message.sleepculprits.all_clear": "Keine Monster mehr bei deinem Bett. Schlaf gut!",
+  "hud.sleepculprits.explodes": "⚠ Betten explodieren in dieser Dimension!",
+  "hud.sleepculprits.not_night": "☽ Schlafen geht nur nachts",
+  "hud.sleepculprits.wait": "☽ Nacht in ~%s",
+  "hud.sleepculprits.monsters_one": "⚠ 1 Monster in der Nähe",
+  "hud.sleepculprits.monsters_many": "⚠ %s Monster in der Nähe",
+  "hud.sleepculprits.ready": "☾ Dein Bett ist bereit"
 }
