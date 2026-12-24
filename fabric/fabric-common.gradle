@@ -26,7 +26,7 @@ sourceSets.main {
     java.srcDir rootProject.file('common/src/main/java')
     // the few lines that differ between 1.21.x and 26.x
     java.srcDir rootProject.file(javaVersion < 25 ? 'common/src/v1_21/java' : 'common/src/v26/java')
-    // the HUD hook, which moved three times (see scripts/versions.py)
+    // the HUD hook, which moved three times (hudVariant is set in each version's build.gradle)
     java.srcDir rootProject.file("common/src/hud/${hudVariant}/java")
     resources.srcDir rootProject.file('common/src/main/resources')
     resources.srcDir rootProject.file('fabric/src/main/resources')

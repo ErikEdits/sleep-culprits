@@ -11,3 +11,4 @@ testing/results/
 testing/test-all.log
 __pycache__/
 testing/*.log
+scripts/

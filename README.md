@@ -17,7 +17,7 @@ in the client world and marks the monsters it finds:
 - `MinecraftMixin` makes the marked monsters glow (`shouldEntityAppearGlowing`) and ticks the tracker.
 - `EntityMixin` gives the outline its colour (`getTeamColor`).
 - `HudMixin` draws the bed status line. The HUD code moved three times, so there is one variant per
-  layout in `common/src/hud/` (see `hud_variant` in `scripts/versions.py`).
+  layout in `common/src/hud/` (each version's `build.gradle` sets `hudVariant`).
 
 All logic is in `common/src/main` and uses only vanilla code that is the same in every supported
 version. What differs lives in `common/src/v1_21` / `v26` (`Compat`: chat output, day time) and in
@@ -31,22 +31,20 @@ and check which monsters get outlined. Results and screenshots land in `testing/
 
 ## Building
 
-Requirements: JDK 21 and JDK 25 (Gradle itself runs on JDK 25, see `gradle.properties`).
+Requirements: JDK 21 and JDK 25 (Gradle itself runs on JDK 25, see `gradle/gradle-daemon-jvm.properties`).
 
 ```
-python scripts/versions.py      # after changing the version tables
-python scripts/build_all.py     # builds everything, jars land in dist/
-python scripts/build_all.py 26.4   # only the builds whose name contains "26.4"
+gradlew :fabric-1_21_1:build      # one build, the jar lands in fabric/1.21.1/build/libs/
+gradlew :neoforge-26_3:build
 ```
 
-Single build: `gradlew :fabric-1_21_1:build` or `gradlew :neoforge-26_3:build`.
+There is one subproject per loader and Minecraft version (see `settings.gradle`).
 
 ## Layout
 
 - `common/` shared code, mixins, translations, icon
 - `fabric/` `fabric.mod.json`, `fabric-common.gradle` and one folder per Minecraft version
 - `neoforge/` entry class, `neoforge.mods.toml`, `neoforge-common.gradle` and one folder per version
-- `scripts/` version tables, build script, Modrinth upload script
 - `docs/modrinth-description.md` the Modrinth project page text
 
 ## License
