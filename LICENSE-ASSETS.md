@@ -14,4 +14,8 @@ permission from ErikEdits.
 
 If you make a fork of the code, please give it its own name and icon.
 
-The Minecraft textures seen in the screenshots belong to Mojang Studios.
+The icon is a 3D render of Minecraft's red bed, zombie and full moon textures, and the screenshots
+show the game itself. Those textures belong to Mojang Studios and are used under the Minecraft
+Usage Guidelines; the reservation above covers only ErikEdits' own part (the scene, the outline and
+the pictures as a whole), not Mojang's textures. Sleep Culprits is not an official Minecraft product
+and is not approved by or associated with Mojang or Microsoft.
