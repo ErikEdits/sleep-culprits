@@ -3,7 +3,7 @@
   "id": "sleepculprits",
   "version": "${version}",
   "name": "Sleep Culprits",
-  "description": "Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction.",
+  "description": "Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction. Looking at a bed shows whether it is ready.",
   "authors": ["ErikEdits"],
   "contact": {
     "homepage": "https://modrinth.com/mod/sleep-culprits"

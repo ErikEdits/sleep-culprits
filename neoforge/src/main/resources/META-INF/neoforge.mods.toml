@@ -8,8 +8,8 @@ version = "${mod_version}"
 displayName = "Sleep Culprits"
 authors = "ErikEdits"
 displayURL = "https://modrinth.com/mod/sleep-culprits"
-logoFile = "assets/sleepculprits/icon.png"
-description = '''Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction.'''
+${logo_key} = "assets/sleepculprits/icon.png"
+description = '''Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction. Looking at a bed shows whether it is ready.'''
 # Client-only: servers do not need it and it never blocks joining a server.
 displayTest = "IGNORE_ALL_VERSION"
 

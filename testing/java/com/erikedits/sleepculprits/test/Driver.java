@@ -113,6 +113,12 @@ public final class Driver implements Runnable {
         mainWait = 30;
         log("in the world");
         Thread.sleep(3000);
+        if (Files.exists(((File) field(mc, "gameDirectory")).toPath().resolve("sleeptest-gallery.txt"))) {
+            resizeWindow(1600, 900);
+            Thread.sleep(2000);
+            gallery();
+            return;
+        }
 
         // ---- the scene, high in the air so terrain never gets in the way
         Object player = field(mc, "player");
@@ -190,20 +196,133 @@ public final class Driver implements Runnable {
         shot("sleepculprits_chat");
 
         // ---- the Nether: the status warns that the bed would explode (no click here)
-        server("execute in minecraft:the_nether run tp @a " + (bx + 0.5) + " 110 " + (bz + 3.5) + " 180 40");
-        Thread.sleep(4000); // the Nether chunks have to exist before blocks can be set there
-        server("execute in minecraft:the_nether run fill " + (bx - 3) + " 99 " + (bz - 3) + " " + (bx + 3) + " 104 " + (bz + 6) + " air");
-        server("execute in minecraft:the_nether run fill " + (bx - 3) + " 99 " + (bz - 3) + " " + (bx + 3) + " 99 " + (bz + 6) + " netherrack");
-        server("execute in minecraft:the_nether run setblock " + bx + " 100 " + bz + " red_bed[part=head,facing=north]");
-        server("execute in minecraft:the_nether run setblock " + bx + " 100 " + (bz + 1) + " red_bed[part=foot,facing=north]");
-        server("execute in minecraft:the_nether run tp @a " + (bx + 0.5) + " 100 " + (bz + 3.5) + " 180 40");
-        Thread.sleep(5000);
-        log("in the Nether? level=" + onMain(() -> String.valueOf(call(field(mc, "level"), "dimension"))) + ", sleeping="
-                + onMain(() -> call(field(mc, "player"), "isSleeping")) + ", crosshair on bed=" + onMain(this::crosshairOnBed)
-                + ", status=" + onMain(this::statusText));
+        netherBed(3);
         waitFor(30, "the bed status in the Nether", () -> "hud.sleepculprits.explodes".equals(statusKey()));
         log("bed status in the Nether: " + onMain(this::statusText));
         shot("sleepculprits_status_nether");
+    }
+
+    // ---- gallery mode (run_test.py --gallery): nice screenshots for the Modrinth page
+
+    private void gallery() throws Exception {
+        Object player = field(mc, "player");
+        bx = (int) Math.floor((Double) call(player, "getX"));
+        by = 200;
+        bz = (int) Math.floor((Double) call(player, "getZ"));
+        int x0 = bx - 12, x1 = bx + 12, z0 = bz - 12, z1 = bz + 12;
+        server("difficulty hard");
+        server("weather clear");
+        server("gamerule announceAdvancements false");
+        server("time set 11200");
+        server("fill " + x0 + " " + (by - 8) + " " + z0 + " " + x1 + " " + (by + 8) + " " + z1 + " air");
+        // ground: a dirt island with grass on top and a small stone cave under the room
+        server("fill " + x0 + " " + (by - 7) + " " + z0 + " " + x1 + " " + (by - 2) + " " + z1 + " dirt");
+        server("fill " + x0 + " " + (by - 1) + " " + z0 + " " + x1 + " " + (by - 1) + " " + z1 + " grass_block");
+        server("fill " + (bx - 1) + " " + (by - 5) + " " + (bz - 6) + " " + (bx + 1) + " " + (by - 2) + " " + (bz - 4) + " stone hollow");
+        // the room: spruce walls and roof, oak floor, two windows
+        // the shell runs from the floor (by - 1) to the roof (by + 4), so the room inside is by .. by + 3
+        server("fill " + (bx - 3) + " " + (by - 1) + " " + (bz - 3) + " " + (bx + 3) + " " + (by + 4) + " " + (bz + 4) + " spruce_planks hollow");
+        server("fill " + (bx - 2) + " " + (by - 1) + " " + (bz - 2) + " " + (bx + 2) + " " + (by - 1) + " " + (bz + 3) + " oak_planks");
+        server("fill " + (bx - 3) + " " + (by + 1) + " " + (bz - 1) + " " + (bx - 3) + " " + (by + 2) + " " + bz + " glass_pane");
+        server("fill " + (bx + 3) + " " + (by + 1) + " " + (bz + 1) + " " + (bx + 3) + " " + (by + 2) + " " + (bz + 2) + " glass_pane");
+        server("setblock " + bx + " " + by + " " + (bz - 2) + " red_bed[part=head,facing=north]");
+        server("setblock " + bx + " " + by + " " + (bz - 1) + " red_bed[part=foot,facing=north]");
+        server("setblock " + (bx - 2) + " " + by + " " + (bz - 2) + " lantern");
+        server("setblock " + (bx + 2) + " " + by + " " + (bz - 2) + " barrel[facing=up]");
+        server("setblock " + (bx + 2) + " " + (by + 1) + " " + (bz - 2) + " lantern");
+        server("setblock " + (bx - 2) + " " + by + " " + (bz + 2) + " crafting_table");
+        server("setblock " + (bx + 2) + " " + by + " " + (bz + 3) + " chest[facing=west]");
+        server("setblock " + bx + " " + (by + 3) + " " + bz + " lantern[hanging=true]");
+        // a few trees outside for the wide shot
+        server("place feature minecraft:oak " + (bx - 8) + " " + by + " " + (bz + 7));
+        server("place feature minecraft:birch " + (bx + 8) + " " + by + " " + (bz - 7));
+        Thread.sleep(1500);
+
+        // 1. dusk: the countdown
+        galleryLook();
+        waitFor(15, "the countdown", () -> "hud.sleepculprits.wait".equals(statusKey()));
+        Thread.sleep(500);
+        shot("gallery_2_countdown");
+
+        // 2. night with monsters: the status, a click, outlines through the walls and the chat list
+        server("time set 18000");
+        String still = "{NoAI:1b,PersistenceRequired:1b,Silent:1b}";
+        server("summon zombie " + (bx - 4) + " " + by + " " + (bz - 6) + " {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[30f,0f]}");
+        server("summon skeleton " + (bx + 5) + " " + by + " " + (bz - 6) + " {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[320f,0f]}");
+        server("summon creeper " + (bx + 0.5) + " " + (by - 4) + " " + (bz - 4.5) + " {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[180f,0f]}");
+        Thread.sleep(1500);
+        galleryLook();
+        waitFor(15, "the monster status", () -> "hud.sleepculprits.monsters_many".equals(statusKey()));
+        clickBedUntil("the culprits to be marked", () -> markedCount() > 0);
+        Thread.sleep(700);
+        shot("gallery_1_culprits");
+
+        // 3. from outside: the creeper in the cave under the floor, the others behind the walls
+        server("tp @p " + (bx + 9.5) + " " + (by + 6) + " " + (bz + 9.5) + " 135 28");
+        Thread.sleep(2000);
+        shot("gallery_3_through_walls");
+
+        // 4. all gone: bed ready and "sweet dreams"
+        server("kill @e[type=!player]");
+        waitFor(10, "the all-clear", () -> markedCount() == 0);
+        galleryLook();
+        waitFor(10, "the ready status", () -> "hud.sleepculprits.ready".equals(statusKey()));
+        Thread.sleep(500);
+        shot("gallery_4_ready");
+
+        // 5. the Nether
+        netherBed(6);
+        waitFor(30, "the Nether status", () -> "hud.sleepculprits.explodes".equals(statusKey()));
+        Thread.sleep(6500); // let the "We Need to Go Deeper" toast slide away
+        shot("gallery_5_nether");
+    }
+
+    /** Inside the room, south of the bed, looking at its foot end. */
+    private void galleryLook() throws Exception {
+        server("tp @p " + (bx + 0.5) + " " + by + " " + (bz + 2.5) + " 180 27");
+        waitFor(20, "the crosshair on the bed", this::crosshairOnBed);
+        Thread.sleep(300);
+    }
+
+    /**
+     * Puts a bed on a small platform in the Nether and the player in front of it. The Nether chunks
+     * only exist a while after the player arrives (longer with several clients at once), so the blocks
+     * are set again until the crosshair is on the bed.
+     */
+    private void netherBed(int r) throws Exception {
+        String in = "execute in minecraft:the_nether run ";
+        server(in + "tp @a " + (bx + 0.5) + " 110 " + (bz + 3.5) + " 180 40");
+        long until = System.currentTimeMillis() + 90_000;
+        while (System.currentTimeMillis() < until) {
+            Thread.sleep(3000);
+            server(in + "fill " + (bx - r) + " 99 " + (bz - r) + " " + (bx + r) + " 105 " + (bz + r + 2) + " air");
+            server(in + "fill " + (bx - r) + " 99 " + (bz - r) + " " + (bx + r) + " 99 " + (bz + r + 2) + " crimson_nylium");
+            server(in + "setblock " + bx + " 100 " + bz + " red_bed[part=head,facing=north]");
+            server(in + "setblock " + bx + " 100 " + (bz + 1) + " red_bed[part=foot,facing=north]");
+            server(in + "tp @a " + (bx + 0.5) + " 100 " + (bz + 3.5) + " 180 40");
+            Thread.sleep(1500);
+            if (onMain(this::crosshairOnBed)) {
+                return;
+            }
+            log("Nether bed not in view yet, setting it again");
+        }
+        throw new IllegalStateException("timed out building the bed in the Nether");
+    }
+
+    /** Makes the (hidden) window bigger, for sharper gallery pictures. */
+    private void resizeWindow(int w, int h) throws Exception {
+        onMain(() -> {
+            ClassLoader wl = call(mc, "getWindow").getClass().getClassLoader();
+            try {
+                Class.forName("org.lwjgl.glfw.GLFW", true, wl).getMethod("glfwSetWindowSize", long.class, int.class, int.class)
+                        .invoke(null, windowHandle(), w, h);
+            } catch (Throwable glfwFailed) {
+                Class.forName("org.lwjgl.sdl.SDLVideo", true, wl).getMethod("SDL_SetWindowSize", long.class, int.class, int.class)
+                        .invoke(null, windowHandle(), w, h);
+            }
+            return null;
+        });
+        log("window resized to " + w + "x" + h);
     }
 
     // ---- looking and clicking

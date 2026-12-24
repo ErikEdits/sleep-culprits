@@ -30,20 +30,24 @@ lang:en_us
 """
 
 
-def run_one(build, visible):
+def run_one(build, visible, gallery=False):
     loader, mc = build.split("-", 1)
     project = f":{loader}-{mc.replace('.', '_')}"
     run_dir = ROOT / loader / mc / "run"
     if run_dir.exists():
         shutil.rmtree(run_dir)
     (run_dir / "config").mkdir(parents=True)
-    (run_dir / "options.txt").write_text(OPTIONS, encoding="utf-8")
+    options = OPTIONS.replace("guiScale:2", "guiScale:3") if gallery else OPTIONS
+    (run_dir / "options.txt").write_text(options, encoding="utf-8")
+    if gallery:
+        # the driver builds a room scene, makes the window 1600x900 and takes the Modrinth pictures
+        (run_dir / "sleeptest-gallery.txt").write_text("gallery pictures\n", encoding="utf-8")
     if loader == "neoforge":
         (run_dir / "config" / "fml.toml").write_text("earlyWindowControl = false\n", encoding="utf-8")
     if not visible:
         (run_dir / "sleeptest-hidden.txt").write_text("hide the window\n", encoding="utf-8")
 
-    out = RESULTS / build
+    out = RESULTS / (("gallery-" if gallery else "") + build)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -70,7 +74,7 @@ def run_one(build, visible):
         shutil.copy2(latest, out / "latest.log")
         chat = [l.split("[CHAT] ", 1)[1].strip() for l in latest.read_text(encoding="utf-8", errors="replace").splitlines()
                 if "[CHAT] " in l and "Sleep Culprits" in l]
-    passed = "RESULT PASS" in text and any("keep" in c or "keeps" in c for c in chat) and any("Sweet dreams" in c for c in chat)
+    passed = "RESULT PASS" in text and (gallery or any("keep" in c or "keeps" in c for c in chat) and any("Sweet dreams" in c for c in chat))
     verdict = "PASS" if passed else "FAIL"
     last = [l for l in text.splitlines() if l.startswith("RESULT")]
     print(f"{build}: {verdict} ({seconds}s) {last[-1] if last else 'no result file'}", flush=True)
@@ -85,11 +89,12 @@ def main():
     ap.add_argument("--only", required=True, help="comma list like fabric-1.21.1,neoforge-26.3")
     ap.add_argument("--visible", action="store_true", help="show the game window")
     ap.add_argument("--parallel", type=int, default=1)
+    ap.add_argument("--gallery", action="store_true", help="take the Modrinth gallery pictures instead of the test")
     args = ap.parse_args()
     builds = [b.strip() for b in args.only.split(",") if b.strip()]
     RESULTS.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=max(1, args.parallel)) as pool:
-        rows = list(pool.map(lambda b: run_one(b, args.visible), builds))
+        rows = list(pool.map(lambda b: run_one(b, args.visible, args.gallery), builds))
     lines = ["| Build | Result | Time | Driver | Chat |", "|---|---|---|---|---|"]
     for build, verdict, seconds, last, chat in rows:
         lines.append(f"| {build} | {verdict} | {seconds}s | {last} | {' / '.join(chat)} |")
