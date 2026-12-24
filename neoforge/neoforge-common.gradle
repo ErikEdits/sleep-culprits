@@ -48,6 +48,12 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
+// Both licenses go into every jar: MIT for the code, all rights reserved for the icon.
+processResources {
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('LICENSE-ASSETS.md'))
+}
+
 // In-game test builds: gradlew :<project>:runClient -PsleepTest (see testing/run_test.py).
 // Adds the test driver and its start mixin; normal builds never contain them.
 if (project.hasProperty('sleepTest')) {

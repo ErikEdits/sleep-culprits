@@ -47,4 +47,4 @@ It shows the monsters your game already knows about, the same ones the server co
 Rarely, a monster is just outside what your client knows about, for example deep inside a wall. The chat line tells you when that happens.
 
 **Can I use it in my modpack?**
-Yes, go ahead.
+Yes, go ahead. The code is under the MIT License. The icon and the pictures are not, so a fork needs its own name and icon.

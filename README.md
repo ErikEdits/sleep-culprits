@@ -51,4 +51,6 @@ Single build: `gradlew :fabric-1_21_1:build` or `gradlew :neoforge-26_3:build`.
 
 ## License
 
-Not chosen yet.
+- **Code** (Java sources, build scripts, translation files): [MIT](LICENSE).
+- **Icon and gallery pictures**: all rights reserved, see [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
+  If you fork the mod, please give it its own name and icon.
