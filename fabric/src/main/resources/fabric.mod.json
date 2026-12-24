@@ -6,7 +6,9 @@
   "description": "Shows which monsters keep you from sleeping: they get an outline through walls and are listed in chat with distance and direction. Looking at a bed shows whether it is ready.",
   "authors": ["ErikEdits"],
   "contact": {
-    "homepage": "https://modrinth.com/mod/sleep-culprits"
+    "homepage": "https://modrinth.com/mod/sleep-culprits",
+    "sources": "https://github.com/ErikEdits/sleep-culprits",
+    "issues": "https://github.com/ErikEdits/sleep-culprits/issues"
   },
   "license": "${license}",
   "icon": "assets/sleepculprits/icon.png",

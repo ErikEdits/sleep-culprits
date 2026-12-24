@@ -48,3 +48,7 @@ Rarely, a monster is just outside what your client knows about, for example deep
 
 **Can I use it in my modpack?**
 Yes, go ahead. The code is under the MIT License. The icon and the pictures are not, so a fork needs its own name and icon.
+
+***
+
+Source code and bug reports: [GitHub](https://github.com/ErikEdits/sleep-culprits). The code is MIT licensed.
